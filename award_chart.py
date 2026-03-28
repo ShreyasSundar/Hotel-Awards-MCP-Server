@@ -31,6 +31,8 @@ def get_fallback_points(category: int, check_in: date) -> int | tuple[int, int]:
     - Before May 2026: returns standard tier points as single int
     - May 2026+: returns (lowest, top) tuple representing the range
     """
+    if category not in CURRENT_AWARD_CHART:
+        raise ValueError(f"Unknown Hyatt category: {category!r}. Expected 1–8.")
     if check_in < MAY_2026:
         return CURRENT_AWARD_CHART[category]["standard"]
     bounds = NEW_AWARD_CHART_BOUNDS[category]

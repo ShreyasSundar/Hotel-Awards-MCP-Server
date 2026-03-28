@@ -29,3 +29,7 @@ class TestGetFallbackPoints:
     def test_category_8_after_may_2026(self):
         result = get_fallback_points(category=8, check_in=date(2026, 6, 1))
         assert result == (35000, 75000)
+
+    def test_invalid_category_raises_value_error(self):
+        with pytest.raises(ValueError, match="Unknown Hyatt category"):
+            get_fallback_points(category=0, check_in=date(2026, 4, 1))
