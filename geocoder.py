@@ -10,6 +10,7 @@ def geocode(location: str) -> tuple[float, float]:
         NOMINATIM_SEARCH_URL,
         params={"q": location, "format": "json", "limit": 1},
         headers={"User-Agent": USER_AGENT},
+        timeout=10.0,
     )
     response.raise_for_status()
     results = response.json()

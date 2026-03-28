@@ -1,7 +1,7 @@
 import pytest
 import respx
 import httpx
-from geocoder import geocode
+from geocoder import geocode, USER_AGENT
 
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 
@@ -37,5 +37,4 @@ class TestGeocode:
 
         respx.get(NOMINATIM_URL).mock(side_effect=capture)
         geocode("Test City")
-        assert "user-agent" in request_headers
-        assert request_headers["user-agent"] != ""
+        assert request_headers["user-agent"] == USER_AGENT
