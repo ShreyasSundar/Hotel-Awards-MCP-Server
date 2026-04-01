@@ -50,8 +50,8 @@ def _unescape_rsc(escaped: str) -> str:
     """Unescape an RSC payload string (reverses JSON string encoding)."""
     return (
         escaped
-        .replace('\\"', '"')
         .replace('\\\\', '\\')
+        .replace('\\"', '"')
         .replace('\\n', '\n')
         .replace('\\t', '\t')
     )
@@ -169,7 +169,7 @@ class HyattCapture:
             return
         if not self._SEARCH_PATH_RE.search(url):
             return
-        if "text/html" not in content_type:
+        if not content_type.startswith("text/html"):
             return
 
         html = flow.response.content.decode("utf-8", errors="replace")
@@ -197,7 +197,10 @@ class HyattCapture:
             "hotels": hotel_result["hotels"],
             "center": hotel_result["center"],
         }
-        cache_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        try:
+            cache_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        except OSError:
+            pass  # don't crash mitmdump if cache write fails
 
 
 # mitmproxy entry point
