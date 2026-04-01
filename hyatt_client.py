@@ -58,15 +58,18 @@ def _parse_hotels(raw_hotels: list[dict], radius_miles: float) -> list[HyattHote
         rate = leading_rate.get("rate", 0)
         points = leading_rate.get("points", 0)
 
-        cash_rate = float(rate) if rate and float(rate) > 0 else None
-        award_points = int(points) if points and int(points) > 0 else None
+        rate_f = float(rate) if rate else 0.0
+        cash_rate = rate_f if rate_f > 0 else None
+        pts_i = int(points) if points else 0
+        award_points = pts_i if pts_i > 0 else None
 
         address1 = detail.get("address1", "")
         city = detail.get("city", "")
-        address = f"{address1}, {city}".strip(", ")
+        address = ", ".join(part for part in (address1, city) if part)
 
         hotel_rating_obj = detail.get("hotelRating")
-        rating = float(hotel_rating_obj["rating"]) if hotel_rating_obj else None
+        rating_val = hotel_rating_obj.get("rating") if hotel_rating_obj else None
+        rating = float(rating_val) if rating_val is not None else None
 
         results.append(HyattHotel(
             property_id=h.get("spiritCode", ""),
@@ -113,11 +116,10 @@ def _browser_capture(location: str, check_in: str, check_out: str) -> None:
         ]
     )
 
-    time.sleep(1)
-
-    service = _get_network_service()
-
     try:
+        time.sleep(1)
+
+        service = _get_network_service()
         subprocess.run(
             ["networksetup", "-setwebproxy", service, "localhost", "8080"],
             check=True,
@@ -186,5 +188,8 @@ def search_hotels(
 
     _browser_capture(location, check_in, check_out)
 
-    data = json.loads(cache_file.read_text())
+    try:
+        data = json.loads(cache_file.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as e:
+        raise HyattCaptureError(f"Failed to read capture results: {e}") from e
     return _parse_hotels(data.get("hotels", []), radius_miles)
