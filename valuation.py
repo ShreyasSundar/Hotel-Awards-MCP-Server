@@ -17,7 +17,7 @@ class HotelOption:
     hotel: HyattHotel
     nights: int
     total_cash: float | None
-    total_points: int | None
+    total_points: int | None  # None when points_source == "fallback_range" (range unknown)
     cpp: float | tuple[float, float] | None
     points_source: str   # "live" | "fallback_standard" | "fallback_range" | "unavailable"
     recommendation: str  # "Book with points" | "Pay cash" | "Check Hyatt.com"
@@ -188,6 +188,14 @@ def format_response(options: list[HotelOption], location: str) -> str:
             cpp_val = _fmt_cpp(best.cpp)
             lines.append(f"**Recommendation:** Book **{best.hotel.name}** with points")
             lines.append(f"- CPP: {cpp_val} | Points/night: {best.total_points // best.nights if best.total_points else '—'} | Cash/night: {best.hotel.currency} {best.hotel.cash_rate:.0f}" if best.hotel.cash_rate else f"- CPP: {cpp_val}")
+        else:
+            # All CPPs are between 1.0 and 2.0 — not worth points at current rates
+            top = max(options, key=_cpp_sort_key)
+            cpp_s = _fmt_cpp(top.cpp)
+            lines.append(
+                f"Best CPP: {top.hotel.name} at {cpp_s} — below the 2.0 threshold. "
+                "Pay cash or wait for better rates."
+            )
     else:
         # Cash fallback
         candidates = [o for o in options if o.hotel.cash_rate is not None]
@@ -267,7 +275,7 @@ def format_matrix(
         # Find which window this best option belongs to
         best_window = next(
             window for window, opts in matrix.items()
-            if any(o.hotel.property_id == best.hotel.property_id and o.cpp == best.cpp for o in opts)
+            if any(id(o) == id(best) for o in opts)
         )
         window_label = _fmt_date_range(*best_window)
         cpp_str = _fmt_cpp(best.cpp)
