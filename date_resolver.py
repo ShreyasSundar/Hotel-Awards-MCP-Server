@@ -7,7 +7,15 @@ MONTHS = {
     "september": 9, "october": 10, "november": 11, "december": 12,
 }
 
+# Cap result sets to prevent overwhelming users with too many options
 MAX_WINDOWS = 8
+
+
+def _unrecognized(query: str) -> None:
+    raise ValueError(
+        f"Unrecognized date query: {query!r}. "
+        "Try 'a weekend in May', 'early June' (with nights=N), or '3 nights in June'."
+    )
 
 
 def _today() -> date:
@@ -28,10 +36,7 @@ def resolve_date_windows(query: str, nights: int | None) -> list[tuple[str, str]
         month_name = m.group(1)
         month_num = MONTHS.get(month_name)
         if month_num is None:
-            raise ValueError(
-                f"Unrecognized date query: {query!r}. "
-                "Try 'a weekend in May' or '3 nights in June'."
-            )
+            _unrecognized(query)
         return _weekend_windows(month_num, today)
 
     # Pattern: "early/mid/late <month>"
@@ -40,12 +45,9 @@ def resolve_date_windows(query: str, nights: int | None) -> list[tuple[str, str]
         period, month_name = m.group(1), m.group(2)
         month_num = MONTHS.get(month_name)
         if month_num is None:
-            raise ValueError(
-                f"Unrecognized date query: {query!r}. "
-                "Try 'a weekend in May' or '3 nights in June'."
-            )
+            _unrecognized(query)
         if nights is None:
-            raise ValueError(f"nights required for query: {query!r}")
+            raise ValueError(f"nights required for query: {query!r}. Provide nights=N where N > 0.")
         return _period_windows(month_num, period, nights, today)
 
     # Pattern: "<N> nights/days in <month>"
@@ -54,25 +56,19 @@ def resolve_date_windows(query: str, nights: int | None) -> list[tuple[str, str]
         n, month_name = int(m.group(1)), m.group(2)
         month_num = MONTHS.get(month_name)
         if month_num is None:
-            raise ValueError(
-                f"Unrecognized date query: {query!r}. "
-                "Try 'a weekend in May' or '3 nights in June'."
-            )
+            _unrecognized(query)
         year = today.year
         return _weekly_windows(month_num, 1, _month_end_day(year, month_num), n, today, year)
 
     # Pattern: "<month>" alone
     if q in MONTHS:
         if nights is None:
-            raise ValueError(f"nights required for query: {query!r}")
+            raise ValueError(f"nights required for query: {query!r}. Provide nights=N where N > 0.")
         month_num = MONTHS[q]
         year = today.year
         return _weekly_windows(month_num, 1, _month_end_day(year, month_num), nights, today, year)
 
-    raise ValueError(
-        f"Unrecognized date query: {query!r}. "
-        "Try 'a weekend in May' or '3 nights in June'."
-    )
+    _unrecognized(query)
 
 
 def _month_end_day(year: int, month: int) -> int:
