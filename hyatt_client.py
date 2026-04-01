@@ -106,6 +106,7 @@ def _browser_capture(location: str, check_in: str, check_out: str) -> None:
     addon_script = Path(__file__).parent / "hyatt_capture.py"
     cache_file = _cache_path(location, check_in, check_out)
 
+    service = None
     mitmdump_proc = subprocess.Popen(
         [
             "mitmdump",
@@ -151,14 +152,17 @@ def _browser_capture(location: str, check_in: str, check_out: str) -> None:
 
     finally:
         # Always restore proxy settings and terminate mitmdump
-        subprocess.run(
-            ["networksetup", "-setwebproxystate", service, "off"],
-            check=False,
-        )
-        subprocess.run(
-            ["networksetup", "-setsecurewebproxystate", service, "off"],
-            check=False,
-        )
+        if service:
+            subprocess.run(
+                ["networksetup", "-setwebproxystate", service, "off"],
+                check=False,
+                capture_output=True,
+            )
+            subprocess.run(
+                ["networksetup", "-setsecurewebproxystate", service, "off"],
+                check=False,
+                capture_output=True,
+            )
         mitmdump_proc.terminate()
 
 

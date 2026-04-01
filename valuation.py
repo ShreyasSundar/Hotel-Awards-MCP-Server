@@ -254,10 +254,13 @@ def format_matrix(
             if o is None:
                 cells.append("—")
             else:
-                cash_str = f"{hotel.currency} {hotel.cash_rate:.0f}" if hotel.cash_rate is not None else "—"
+                if o.hotel.cash_rate is not None:
+                    cash_str = f"{o.hotel.currency} {o.hotel.cash_rate:.0f}"
+                else:
+                    cash_str = "—"
                 cpp_str = _fmt_cpp(o.cpp)
                 star = "*" if o.recommendation == "Book with points" else ""
-                cells.append(f"{cash_str} / {cpp_str}cpp{star}")
+                cells.append(f"{cash_str} / {cpp_str}cpp{star}" if o.hotel.cash_rate else "—")
         row_cols = " | ".join(cells)
         lines.append(f"| {hotel.name} | {hotel.category} | {row_cols} |")
 

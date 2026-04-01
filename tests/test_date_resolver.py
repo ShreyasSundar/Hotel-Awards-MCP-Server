@@ -31,10 +31,12 @@ class TestWeekends:
                resolve_date_windows("a weekend in May", None)
 
     def test_weekend_past_windows_skipped(self, _mock):
-        """Weekends already past (before today) are skipped."""
-        # March is in the past from April 1
+        """Past-month queries return windows from next year, all future."""
         windows = resolve_date_windows("a weekend in March", None)
-        assert windows == []
+        # March 2026 is past — should return March 2027
+        assert len(windows) > 0
+        for check_in, _ in windows:
+            assert date.fromisoformat(check_in) >= TODAY
 
     def test_weekend_max_8(self, _mock):
         """Result capped at 8 windows."""
@@ -125,6 +127,10 @@ class TestErrors:
             resolve_date_windows("next Tuesday", None)
 
     def test_all_past(self, _mock):
-        """If all windows are in the past, returns empty list (caller handles error)."""
+        """Past month → uses next year, returns future windows."""
         windows = resolve_date_windows("a weekend in January", None)
-        assert windows == []
+        # January 2026 is past from April 1 — should return January 2027
+        assert len(windows) > 0
+        for check_in, _ in windows:
+            d = date.fromisoformat(check_in)
+            assert d.year == 2027

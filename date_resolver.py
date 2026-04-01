@@ -58,6 +58,8 @@ def resolve_date_windows(query: str, nights: int | None) -> list[tuple[str, str]
         if month_num is None:
             _unrecognized(query)
         year = today.year
+        if date(year, month_num, _month_end_day(year, month_num)) < today:
+            year += 1
         return _weekly_windows(month_num, 1, _month_end_day(year, month_num), n, today, year)
 
     # Pattern: "<month>" alone
@@ -66,6 +68,8 @@ def resolve_date_windows(query: str, nights: int | None) -> list[tuple[str, str]
             raise ValueError(f"nights required for query: {query!r}. Provide nights=N where N > 0.")
         month_num = MONTHS[q]
         year = today.year
+        if date(year, month_num, _month_end_day(year, month_num)) < today:
+            year += 1
         return _weekly_windows(month_num, 1, _month_end_day(year, month_num), nights, today, year)
 
     _unrecognized(query)
@@ -81,6 +85,9 @@ def _month_end_day(year: int, month: int) -> int:
 def _weekend_windows(month: int, today: date) -> list[tuple[str, str]]:
     """All Fri-Sun (2-night) windows in the given month of the current year."""
     year = today.year
+    # If the entire month has already passed, use next year
+    if date(year, month, _month_end_day(year, month)) < today:
+        year += 1
     windows = []
     d = date(year, month, 1)
     end = date(year, month, _month_end_day(year, month))
@@ -98,6 +105,9 @@ def _weekend_windows(month: int, today: date) -> list[tuple[str, str]]:
 def _period_windows(month: int, period: str, nights: int, today: date) -> list[tuple[str, str]]:
     """Mon-start windows within the named period of the month."""
     year = today.year
+    # If the entire month has already passed, use next year
+    if date(year, month, _month_end_day(year, month)) < today:
+        year += 1
     end_day = _month_end_day(year, month)
     if period == "early":
         start_day, stop_day = 1, min(10, end_day)
