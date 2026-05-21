@@ -1,6 +1,33 @@
+# Python
 .venv/
 __pycache__/
 *.pyc
 *.egg-info/
 .pytest_cache/
 dist/
+
+# Captured data (mitmproxy, Chrome snapshots, API dumps)
+# These contain session cookies and account-scoped responses — never commit.
+hyatt_flows
+hyatt_flows.*
+*.mitm
+*.har
+hyatt_all_requests.json
+hyatt_api_responses.json
+hyatt_chrome_snapshot.html
+hyatt_search_snapshot.html
+explore_results.json
+hotel_data.json
+JSONRESPONSE.md
+ENDPOINTS.md
+raw_body.html
+
+# Exploration scripts (one-off, may contain hardcoded URLs / cookies)
+explore_chrome.py
+explore_hyatt.py
+
+# Local cache
+.hyatt-mcp/
+
+# OS
+.DS_Store

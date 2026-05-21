@@ -12,6 +12,7 @@ from urllib.parse import quote
 
 CACHE_DIR = Path.home() / ".hyatt-mcp" / "cache"
 CACHE_TTL = 14400  # 4 hours in seconds
+MITMDUMP = Path.home() / ".local" / "bin" / "mitmdump"
 
 
 @dataclass
@@ -109,7 +110,7 @@ def _browser_capture(location: str, check_in: str, check_out: str) -> None:
     service = None
     mitmdump_proc = subprocess.Popen(
         [
-            "mitmdump",
+            str(MITMDUMP),
             "--listen-port", "8080",
             "-s", str(addon_script),
             "--mode", "regular",
@@ -139,8 +140,8 @@ def _browser_capture(location: str, check_in: str, check_out: str) -> None:
 
         subprocess.run(["open", "-a", "Google Chrome", url])
 
-        # Poll for cache file up to 30 seconds
-        deadline = time.time() + 30
+        # Poll for cache file up to 60 seconds
+        deadline = time.time() + 60
         while time.time() < deadline:
             if cache_file.exists():
                 return
