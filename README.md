@@ -1,6 +1,8 @@
-# hyatt-points-mcp
+# Hotel MCP Server
 
-An MCP server that turns "find me a Hyatt for a weekend in May" into a ranked list of hotels with **cash vs. points value already computed**. Plugs into Claude Desktop or Claude Code so you can ask in plain English and get a points-vs-cash recommendation grounded in live availability.
+An MCP server that turns "find me a hotel for a weekend in May" into a ranked list with **cash vs. points value already computed**. Plugs into Claude Desktop or Claude Code so you can ask in plain English and get a points-vs-cash recommendation grounded in live availability.
+
+The current implementation targets Hyatt — its RSC payloads, its award chart, its property categories. The architecture (MCP server + browser-capture pipeline + per-stay CPP scoring) is loyalty-program-agnostic; adding Marriott, Hilton, or IHG support means swapping the capture addon and award chart, nothing else.
 
 ## What it does
 
@@ -62,7 +64,7 @@ Multi-window queries (e.g. "any weekend in May") return a **matrix** comparing t
 ## Project layout
 
 ```
-hyatt-points-mcp/
+hotel-mcp-server/
 ├── server.py              # MCP server, single tool: find_hyatt_options
 ├── geocoder.py            # Location string → lat/lng (Nominatim)
 ├── date_resolver.py       # "a weekend in May" → [(check_in, check_out)]
@@ -93,8 +95,8 @@ hyatt-points-mcp/
 ## Setup
 
 ```bash
-git clone https://github.com/ShreyasSundar/hyatt-points-mcp.git
-cd hyatt-points-mcp
+git clone https://github.com/ShreyasSundar/hotel-mcp-server.git
+cd hotel-mcp-server
 uv sync
 ```
 
@@ -141,7 +143,7 @@ Edit `~/Library/Application Support/Claude/claude_desktop_config.json`:
   "mcpServers": {
     "hyatt": {
       "command": "uv",
-      "args": ["--project", "/absolute/path/to/hyatt-points-mcp", "run", "python", "server.py"]
+      "args": ["--project", "/absolute/path/to/hotel-mcp-server", "run", "python", "server.py"]
     }
   }
 }
@@ -155,7 +157,7 @@ Edit `~/.claude/mcp_servers.json`:
 {
   "hyatt": {
     "command": "uv",
-    "args": ["--project", "/absolute/path/to/hyatt-points-mcp", "run", "python", "server.py"]
+    "args": ["--project", "/absolute/path/to/hotel-mcp-server", "run", "python", "server.py"]
   }
 }
 ```
@@ -183,4 +185,4 @@ Tests cover: date-window resolution, geocoder error paths, award-chart lookups, 
 
 ## Status
 
-Personal pet project, working as of 2026. Brittle to Hyatt site changes — if they reorganize their RSC chunks, `hyatt_capture.py` needs an update. The architecture (MCP server + browser capture + per-hotel CPP scoring) generalizes to other hotel programs; nothing about the framework is Hyatt-specific.
+Personal pet project, working as of 2026. Brittle to upstream site changes — if the targeted chain reorganizes its RSC chunks, `hyatt_capture.py` needs an update. Currently single-chain (Hyatt); the per-chain capture + award-chart split makes adding others a matter of writing a new addon and chart, not a rewrite.
